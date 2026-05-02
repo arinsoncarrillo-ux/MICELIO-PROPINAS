@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Propinas Micelio — Sistema de evaluación</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh}
+  .header{background:#1a1a1a;color:#fff;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .header-title{font-size:16px;font-weight:500}
+  .header-sub{font-size:12px;opacity:0.6;margin-top:2px}
+  .header-total{text-align:right}
+  .header-total-lbl{font-size:11px;opacity:0.6}
+  .header-total-val{font-size:20px;font-weight:500}
+  .container{max-width:680px;margin:0 auto;padding:1rem}
+  .nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+  .nav-btn{font-size:12px;padding:6px 13px;border:1px solid #ccc;border-radius:20px;cursor:pointer;background:#fff;color:#555;transition:all .15s}
+  .nav-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+  .nav-btn:hover:not(.active){background:#f0efeb}
+  .card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+  .p-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+  .avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+  .p-name{font-size:16px;font-weight:500}
+  .p-role{font-size:12px;color:#666;margin-top:1px}
+  .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;margin-left:6px;vertical-align:middle}
+  .section-lbl{font-size:11px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+  .dias-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding:10px 12px;background:#f9f8f5;border-radius:8px}
+  .dias-row label{font-size:13px;color:#555}
+  .dias-row input{width:56px;font-size:14px;padding:4px 8px;border:1px solid #ddd;border-radius:6px;text-align:center;background:#fff}
+  .dias-row span{font-size:11px;color:#999}
+  .criterios{display:flex;flex-direction:column;gap:0}
+  .criterio-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0}
+  .criterio-row:last-child{border-bottom:none}
+  .criterio-left{flex:1;padding-right:12px}
+  .criterio-nombre{font-size:13px;color:#1a1a1a}
+  .criterio-peso{font-size:10px;color:#bbb;margin-left:4px}
+  .criterio-hint{font-size:11px;color:#aaa;margin-top:2px}
+  .stars{display:flex;gap:4px;flex-shrink:0}
+  .star{font-size:22px;cursor:pointer;line-height:1;color:#ddd;transition:color .1s;user-select:none;-webkit-user-select:none}
+  .star.on{color:#E89B2A}
+  .star:hover{color:#E89B2A;opacity:.7}
+  .nota-wrap{margin-top:12px}
+  .nota-wrap textarea{width:100%;font-size:12px;padding:8px 10px;border:1px solid #e5e5e5;border-radius:8px;resize:none;background:#fafafa;color:#333;font-family:inherit;line-height:1.5}
+  .nota-wrap textarea:focus{outline:none;border-color:#aaa}
+  .p-footer{display:flex;justify-content:space-between;align-items:flex-end;margin-top:1rem;padding-top:1rem;border-top:1px solid #f0f0f0;flex-wrap:wrap;gap:10px}
+  .score-lbl{font-size:11px;color:#888;margin-bottom:3px}
+  .score-val{font-size:20px;font-weight:500}
+  .monto-lbl{font-size:11px;color:#888;margin-bottom:3px;text-align:right}
+  .monto-val{font-size:20px;font-weight:500;text-align:right}
+  .ajuste-row{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;background:#f9f8f5;border-radius:8px}
+  .ajuste-row label{font-size:12px;color:#666;flex-shrink:0}
+  .ajuste-row input{width:110px;font-size:13px;padding:4px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;text-align:right}
+  .ajuste-hint{font-size:11px;color:#bbb}
+  .btn{width:100%;padding:12px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1a1a1a;margin-top:8px;transition:background .15s}
+  .btn:hover{background:#f0efeb}
+  .btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+  .btn-primary:hover{background:#333}
+  .resumen{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-top:1rem}
+  .res-title{font-size:15px;font-weight:500;margin-bottom:1rem}
+  .res-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f3f3f3}
+  .res-row:last-child{border-bottom:none;padding-top:12px;font-weight:500;font-size:15px}
+  .res-left{flex:1}
+  .res-nombre{font-size:14px;font-weight:500;color:#1a1a1a}
+  .res-detalle{font-size:11px;color:#aaa;margin-top:2px}
+  .res-obs{font-size:11px;color:#888;margin-top:2px;font-style:italic}
+  .res-right{text-align:right;flex-shrink:0;padding-left:12px}
+  .res-monto{font-size:15px;font-weight:500;color:#1a1a1a}
+  .res-pct{font-size:11px;color:#aaa}
+  .bar-bg{height:3px;border-radius:2px;background:#eee;margin-top:4px;width:80px;margin-left:auto}
+  .bar-fill{height:3px;border-radius:2px;background:#1D9E75}
+  .warn-box{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px 12px;font-size:12px;color:#795548;margin-top:10px}
+  .top-dist{font-size:12px;color:#ccc;margin-top:2px}
+  .print-btn{display:block;width:100%;padding:12px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid #1a1a1a;border-radius:8px;background:#fff;color:#1a1a1a;margin-top:8px;text-align:center}
+  @media(max-width:480px){
+    .criterio-row{flex-direction:column;align-items:flex-start;gap:8px}
+    .star{font-size:26px}
+    .header{padding:.75rem 1rem}
+  }
+  @media print{
+    body{background:#fff}
+    .nav,.btn,.ajuste-row,.dias-row input,.nota-wrap textarea,.print-btn{display:none!important}
+    .card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Micelio — Propinas abril 2025</div>
+    <div class="header-sub">Sistema de evaluación por desempeño</div>
+  </div>
+  <div class="header-total">
+    <div class="header-total-lbl">Total a distribuir</div>
+    <div class="header-total-val">$ 6.927.736</div>
+    <div class="top-dist" id="top-dist">Distribuido: calculando...</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="nav" id="nav"></div>
+  <div id="contenido"></div>
+  <button class="btn btn-primary" onclick="calcularTodo()" style="margin-top:0.5rem">Ver distribución final del mes</button>
+  <button class="print-btn" onclick="window.print()">Imprimir / guardar PDF</button>
+  <div id="resumen"></div>
+</div>
+
+<script>
+const TOTAL = 6927736;
+
+const PERSONAS = [
+  {id:'arinson', nombre:'Arinson', rol:'Administrador',         tipo:'admin',    ini:'AR', av:'#EEEDFE', tc:'#3C3489'},
+  {id:'ely',     nombre:'Ely',     rol:'Jefe de salón',         tipo:'lider',    ini:'EL', av:'#E1F5EE', tc:'#085041'},
+  {id:'exney',   nombre:'Exney',   rol:'Mesero / asesor gastr.',tipo:'salon',    ini:'EX', av:'#E6F1FB', tc:'#0C447C'},
+  {id:'talia',   nombre:'Talia',   rol:'Mesero / asesor gastr.',tipo:'salon',    ini:'TA', av:'#E6F1FB', tc:'#0C447C'},
+  {id:'jose',    nombre:'José',    rol:'Barista',               tipo:'barra',    ini:'JO', av:'#FAEEDA', tc:'#633806'},
+  {id:'santiago',nombre:'Santiago',rol:'Barra',                 tipo:'barra',    ini:'ST', av:'#FAEEDA', tc:'#633806'},
+  {id:'sara',    nombre:'Sara',    rol:'Cocina',                tipo:'cocina',   ini:'SA', av:'#FBEAF0', tc:'#72243E'},
+  {id:'yenifer', nombre:'Yenifer', rol:'Cocina',                tipo:'cocina',   ini:'YE', av:'#FBEAF0', tc:'#72243E'},
+  {id:'ferney',  nombre:'Ferney',  rol:'Cocina',                tipo:'cocina',   ini:'FE', av:'#FBEAF0', tc:'#72243E'},
+  {id:'jader',   nombre:'Jader',   rol:'Servicios generales',   tipo:'conserje', ini:'JA', av:'#F1EFE8', tc:'#444441'},
+];
+
+const CRITERIOS = {
+  admin: [
+    {id:'liderazgo',   label:'Liderazgo del equipo',        hint:'Gestión del personal, resolución de conflictos', peso:.30},
+    {id:'operacion',   label:'Control operativo',            hint:'Apertura/cierre, inventario, caja',              peso:.25},
+    {id:'comunicacion',label:'Comunicación y clima laboral', hint:'Manejo del equipo, motivación diaria',           peso:.20},
+    {id:'presentacion',label:'Presentación del local',       hint:'Estado general del café, imagen ante clientes',  peso:.15},
+    {id:'puntualidad', label:'Puntualidad y asistencia',     hint:'Días trabajados, llegadas a tiempo',             peso:.10},
+  ],
+  lider: [
+    {id:'salon',       label:'Supervisión del salón',        hint:'Mesas, flujo de servicio, atención general',    peso:.25},
+    {id:'mise',        label:'Mise en place salón',          hint:'Mesas listas, utensilios, ambientación',        peso:.25},
+    {id:'atencion',    label:'Atención al cliente',          hint:'Cortesía, manejo de quejas, resolución',        peso:.20},
+    {id:'tiempos',     label:'Tiempos de servicio',          hint:'Despacho ágil, coordinación cocina-barra',      peso:.20},
+    {id:'puntualidad', label:'Puntualidad y asistencia',     hint:'Días trabajados, llegadas a tiempo',            peso:.10},
+  ],
+  salon: [
+    {id:'atencion',    label:'Atención y trato al cliente',  hint:'Cortesía, amabilidad, sugerencias del menú',    peso:.30},
+    {id:'tiempos',     label:'Tiempos de entrega',           hint:'Rapidez para tomar pedido y entregar en mesa',  peso:.20},
+    {id:'mise',        label:'Mise en place de mesas',       hint:'Mesas tendidas, condimentos, orden visual',     peso:.20},
+    {id:'quejas',      label:'Sin quejas / sin errores',     hint:'Errores en pedido, reclamos de clientes',       peso:.20},
+    {id:'puntualidad', label:'Puntualidad y asistencia',     hint:'Días trabajados, llegadas a tiempo',            peso:.10},
+  ],
+  barra: [
+    {id:'calidad',     label:'Calidad de bebidas',           hint:'Temperatura, presentación, receta correcta',    peso:.30},
+    {id:'tiempos',     label:'Tiempos de preparación',       hint:'Agilidad en barra, sin represar pedidos',       peso:.25},
+    {id:'mise',        label:'Mise en place barra',          hint:'Insumos listos, barra limpia y organizada',     peso:.20},
+    {id:'aseo',        label:'Aseo de barra y equipos',      hint:'Limpieza de máquinas, utensilios, mesones',     peso:.15},
+    {id:'puntualidad', label:'Puntualidad y asistencia',     hint:'Días trabajados, llegadas a tiempo',            peso:.10},
+  ],
+  cocina: [
+    {id:'calidad',     label:'Calidad y presentación platos',hint:'Temperatura, emplatado, receta según carta',    peso:.30},
+    {id:'tiempos',     label:'Tiempos de cocina',            hint:'Cumplimiento de tiempos de despacho',           peso:.25},
+    {id:'aseo',        label:'Aseo y sanidad',               hint:'Limpieza de estación, BPM, orden',              peso:.20},
+    {id:'mise',        label:'Mise en place cocina',         hint:'Ingredientes listos, estación organizada',      peso:.15},
+    {id:'puntualidad', label:'Puntualidad y asistencia',     hint:'Días trabajados, llegadas a tiempo',            peso:.10},
+  ],
+  conserje: [
+    {id:'aseo',          label:'Aseo general del local',     hint:'Pisos, baños, mesas, zona exterior',            peso:.40},
+    {id:'disponibilidad',label:'Disponibilidad y actitud',   hint:'Responde al llamado, actitud proactiva',        peso:.30},
+    {id:'insumos',       label:'Control insumos de limpieza',hint:'Productos de aseo, dotación baños',             peso:.20},
+    {id:'puntualidad',   label:'Puntualidad y asistencia',   hint:'Días trabajados, llegadas a tiempo',            peso:.10},
+  ],
+};
+
+const PESO_TIPO   = {admin:1.6, lider:1.2, salon:1.0, barra:1.0, cocina:1.0, conserje:0.4};
+const BADGE_STYLE = {admin:['#EEEDFE','#3C3489','Admin'], lider:['#E1F5EE','#085041','Jefe salón'], salon:['#E6F1FB','#0C447C','Salón'], barra:['#FAEEDA','#633806','Barra'], cocina:['#FBEAF0','#72243E','Cocina'], conserje:['#F1EFE8','#444441','Conserje']};
+
+let estado = {};
+PERSONAS.forEach(p => {
+  estado[p.id] = {
+    scores: Object.fromEntries(CRITERIOS[p.tipo].map(c=>[c.id,3])),
+    nota: '',
+    ajuste: 0,
+    dias: 26
+  };
+});
+
+let pagina = PERSONAS[0].id;
+
+function fmt(n){ return Math.round(n).toLocaleString('es-CO'); }
+
+function calcScore(pid){
+  const p = PERSONAS.find(x=>x.id===pid);
+  const e = estado[pid];
+  let s = 0;
+  CRITERIOS[p.tipo].forEach(c => s += (e.scores[c.id]/5)*c.peso);
+  return Math.round(s * Math.min(1, e.dias/26) * 100);
+}
+
+function calcMontos(){
+  const u = {};
+  PERSONAS.forEach(p => { u[p.id] = (calcScore(p.id)/100) * PESO_TIPO[p.tipo]; });
+  const totalU = Object.values(u).reduce((a,b)=>a+b,0);
+  const m = {};
+  let suma = 0;
+  PERSONAS.forEach(p => { m[p.id] = Math.round((u[p.id]/totalU)*TOTAL); suma += m[p.id]; });
+  m['arinson'] += TOTAL - suma;
+  return m;
+}
+
+function scoreColor(s){ return s>=80?'#1D9E75':s>=65?'#378ADD':s>=50?'#E89B2A':'#E24B4A'; }
+function scoreLabel(s){ return s>=80?'Excelente':s>=65?'Bueno':s>=50?'Regular':'Por mejorar'; }
+
+function renderNav(){
+  document.getElementById('nav').innerHTML = PERSONAS.map(p=>`
+    <button class="nav-btn${pagina===p.id?' active':''}" onclick="irA('${p.id}')">${p.nombre}</button>
+  `).join('');
+}
+
+function irA(id){ pagina=id; renderNav(); renderPersona(); }
+
+function renderPersona(){
+  const p  = PERSONAS.find(x=>x.id===pagina);
+  const e  = estado[p.id];
+  const bs = BADGE_STYLE[p.tipo];
+  const sc = calcScore(p.id);
+  const m  = calcMontos();
+  const final = m[p.id] + (e.ajuste||0);
+  const idx = PERSONAS.findIndex(x=>x.id===pagina);
+  const sig = PERSONAS[idx+1];
+
+  let html = `<div class="card">
+    <div class="p-header">
+      <div class="avatar" style="background:${p.av};color:${p.tc}">${p.ini}</div>
+      <div>
+        <div class="p-name">${p.nombre}<span class="badge" style="background:${bs[0]};color:${bs[1]}">${bs[2]}</span></div>
+        <div class="p-role">${p.rol}</div>
+      </div>
+    </div>
+
+    <div class="section-lbl">Asistencia</div>
+    <div class="dias-row">
+      <label>Días trabajados en abril:</label>
+      <input type="number" min="0" max="30" value="${e.dias}"
+        onchange="estado['${p.id}'].dias=Math.min(30,Math.max(0,+this.value));actualizarFooter('${p.id}')">
+      <span>de 26 días hábiles</span>
+    </div>
+
+    <div class="section-lbl">Criterios de evaluación</div>
+    <div class="criterios">`;
+
+  CRITERIOS[p.tipo].forEach(c => {
+    const v = e.scores[c.id];
+    html += `<div class="criterio-row">
+      <div class="criterio-left">
+        <div class="criterio-nombre">${c.label}<span class="criterio-peso">${Math.round(c.peso*100)}%</span></div>
+        <div class="criterio-hint">${c.hint}</div>
+      </div>
+      <div class="stars" id="s-${p.id}-${c.id}">
+        ${[1,2,3,4,5].map(n=>`<span class="star${n<=v?' on':''}" onclick="setStar('${p.id}','${c.id}',${n})">★</span>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  html += `</div>
+    <div class="nota-wrap">
+      <textarea rows="2" placeholder="Observaciones del mes... (ej: 3 llegadas tarde, excelente trato al cliente)"
+        onchange="estado['${p.id}'].nota=this.value">${e.nota}</textarea>
+    </div>
+    <div class="p-footer">
+      <div>
+        <div class="score-lbl">Puntaje del mes</div>
+        <div class="score-val" id="sv-${p.id}" style="color:${scoreColor(sc)}">${sc}% — ${scoreLabel(sc)}</div>
+      </div>
+      <div>
+        <div class="monto-lbl">Propina estimada</div>
+        <div class="monto-val" id="mv-${p.id}">$ ${fmt(final)}</div>
+      </div>
+    </div>
+    <div class="ajuste-row">
+      <label>Ajuste manual:</label>
+      <input type="number" value="${e.ajuste}" placeholder="0"
+        onchange="estado['${p.id}'].ajuste=+this.value;actualizarFooter('${p.id}')">
+      <span class="ajuste-hint">+ suma / - descuenta pesos</span>
+    </div>
+  </div>`;
+
+  if(sig){
+    html += `<button class="btn" onclick="irA('${sig.id}')">Siguiente: ${sig.nombre} →</button>`;
+  }
+
+  document.getElementById('contenido').innerHTML = html;
+  actualizarTopDist();
+}
+
+function setStar(pid, cid, val){
+  estado[pid].scores[cid] = val;
+  const wrap = document.getElementById('s-'+pid+'-'+cid);
+  if(wrap) wrap.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<val));
+  actualizarFooter(pid);
+}
+
+function actualizarFooter(pid){
+  const sc = calcScore(pid);
+  const m  = calcMontos();
+  const e  = estado[pid];
+  const sv = document.getElementById('sv-'+pid);
+  const mv = document.getElementById('mv-'+pid);
+  if(sv){ sv.textContent=sc+'% — '+scoreLabel(sc); sv.style.color=scoreColor(sc); }
+  if(mv){ mv.textContent='$ '+fmt(m[pid]+(e.ajuste||0)); }
+  actualizarTopDist();
+}
+
+function actualizarTopDist(){
+  const m = calcMontos();
+  let t = 0;
+  PERSONAS.forEach(p => t += m[p.id] + (estado[p.id].ajuste||0));
+  const el = document.getElementById('top-dist');
+  if(el) el.textContent = 'Distribuido: $ '+fmt(t);
+}
+
+function calcularTodo(){
+  const m = calcMontos();
+  const sorted = [...PERSONAS].sort((a,b)=>(m[b.id]+estado[b.id].ajuste)-(m[a.id]+estado[a.id].ajuste));
+  let totalFinal = 0;
+
+  const rows = sorted.map(p => {
+    const base  = m[p.id];
+    const ajuste= estado[p.id].ajuste||0;
+    const final = base + ajuste;
+    totalFinal += final;
+    const pct   = ((final/TOTAL)*100).toFixed(1);
+    const sc    = calcScore(p.id);
+    const bs    = BADGE_STYLE[p.tipo];
+    const barW  = Math.min(80, Math.round(+pct * 2.8));
+    return `<div class="res-row">
+      <div class="res-left">
+        <div class="res-nombre">${p.nombre}
+          <span class="badge" style="background:${bs[0]};color:${bs[1]};margin-left:4px">${bs[2]}</span>
+        </div>
+        <div class="res-detalle">${p.rol} · puntaje ${sc}% · ${estado[p.id].dias} días trabajados</div>
+        ${estado[p.id].nota?`<div class="res-obs">"${estado[p.id].nota}"</div>`:''}
+        ${ajuste!==0?`<div style="font-size:11px;color:${ajuste>0?'#1D9E75':'#c0392b'};margin-top:2px">Ajuste: ${ajuste>0?'+':''}${fmt(ajuste)}</div>`:''}
+      </div>
+      <div class="res-right">
+        <div class="res-monto">$ ${fmt(final)}</div>
+        <div class="res-pct">${pct}%</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${barW}px"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const diff = TOTAL - totalFinal;
+  const warn = Math.abs(diff) > 500
+    ? `<div class="warn-box">Diferencia por ajustes manuales: $ ${fmt(diff)}. Revisa los ajustes para que el total cuadre con $ ${fmt(TOTAL)}.</div>`
+    : '';
+
+  const fecha = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+
+  document.getElementById('resumen').innerHTML = `<div class="resumen">
+    <div class="res-title">Distribución de propinas — Abril 2025</div>
+    <div style="font-size:11px;color:#aaa;margin-bottom:1rem">Calculado el ${fecha} · Total: $ ${fmt(TOTAL)}</div>
+    ${rows}
+    <div class="res-row">
+      <span>Total repartido</span>
+      <span>$ ${fmt(totalFinal)}</span>
+    </div>
+    ${warn}
+  </div>`;
+  document.getElementById('resumen').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+renderNav();
+renderPersona();
+actualizarTopDist();
+</script>
+</body>
+</html>
